@@ -1,3 +1,4 @@
+require "json"
 require "shellwords"
 require "yaml"
 require_relative "ios_bundle_check"
@@ -441,6 +442,22 @@ def wait_for_app_store_build_processing!(api_key:, app_identifier:, app_version:
   )
 end
 
+def senior_screenshot_simulator_udid(device_name)
+  devices = JSON.parse(`xcrun simctl list devices available -j`).fetch("devices")
+  match = devices.values.flatten.find { |candidate| candidate["name"] == device_name }
+  UI.user_error!("No available iOS simulator is named #{device_name}") unless match
+  match.fetch("udid")
+end
+
+def with_env_values(values)
+  previous = values.keys.to_h { |key| [key, ENV[key]] }
+  values.each { |key, value| ENV[key] = value }
+  yield
+ensure
+  previous.each { |key, value| ENV[key] = value }
+end
+
+
 platform :ios do
   before_all do
     select_required_xcode
@@ -796,6 +813,66 @@ platform :ios do
       build_version: flutter_build_number,
       stable_release_tag: fetchOptionalEnvironmentValue("STABLE_RELEASE_TAG", "")
     )
+  end
+
+  desc "Capture the senior mode screenshots on an iOS simulator into fastlane/screenshots"
+  lane :senior_screenshots do |options|
+    device = (options[:device] || ENV["SCREENSHOT_DEVICE"] || "iPhone 18 Pro Max").to_s
+    locales = (options[:locales] || ENV["SCREENSHOT_LOCALES"] || "cs,en").to_s
+    appearance = (options[:appearance] || ENV["SCREENSHOT_APPEARANCE"] || "light").to_s
+    capture_port = (options[:port] || ENV["SCREENSHOT_CAPTURE_PORT"] || 47615).to_s
+    # Screenshots of every device share one directory per language, so an
+    # iPad's get a prefix instead of replacing the iPhone's.
+    name_prefix = (
+      options[:prefix] || ENV["SCREENSHOT_NAME_PREFIX"] ||
+      (device.downcase.start_with?("ipad") ? "ipad-" : "")
+    ).to_s
+    output_directory = File.join(project_root_path, "fastlane", "screenshots")
+
+    udid = senior_screenshot_simulator_udid(device)
+    sh("xcrun", "simctl", "bootstatus", udid, "-b")
+    sh("xcrun", "simctl", "ui", udid, "appearance", appearance)
+    sh(
+      "xcrun", "simctl", "status_bar", udid, "override",
+      "--time", "9:41",
+      "--dataNetwork", "wifi",
+      "--wifiMode", "active",
+      "--wifiBars", "3",
+      "--cellularMode", "active",
+      "--cellularBars", "4",
+      "--batteryState", "charged",
+      "--batteryLevel", "100"
+    )
+
+    begin
+      Dir.chdir(project_root_path) do
+        with_env_values(
+          "SCREENSHOT_DIR" => output_directory,
+          "SCREENSHOT_SIMULATOR_UDID" => udid,
+          "SCREENSHOT_CAPTURE_PORT" => capture_port
+        ) do
+          sh(
+            "flutter", "drive",
+            "--driver=test_driver/screenshot_driver.dart",
+            "--target=integration_test/screenshots/senior_mode_screenshots_test.dart",
+            "-d", udid,
+            "--flavor", "canary",
+            "--dart-define-from-file=tool/dart_defines/canary.json",
+            "--dart-define=PUSH_PROVIDER=apns",
+            "--dart-define=SCREENSHOT_LOCALES=#{locales}",
+            "--dart-define=SCREENSHOT_APPEARANCE=#{appearance}",
+            "--dart-define=SCREENSHOT_CAPTURE_PORT=#{capture_port}",
+            "--dart-define=SCREENSHOT_NAME_PREFIX=#{name_prefix}"
+          )
+        end
+      end
+    ensure
+      sh("xcrun", "simctl", "status_bar", udid, "clear")
+    end
+
+    captured = Dir.glob(File.join(output_directory, "**", "*.png")).sort
+    UI.user_error!("No screenshots were captured in #{output_directory}") if captured.empty?
+    UI.success("Captured #{captured.length} screenshots in #{output_directory}")
   end
 end
 
