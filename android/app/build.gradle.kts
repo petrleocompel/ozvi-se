@@ -150,7 +150,7 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
-        manifestPlaceholders["appLabel"] = "Fluxer"
+        manifestPlaceholders["appLabel"] = "Ozvi se"
         manifestPlaceholders["buildEnvironment"] = "stable"
         manifestPlaceholders["pushProvider"] = "fcm"
         manifestPlaceholders["appIconAliasPrefix"] = "com.fluxer.MainActivity"
@@ -163,7 +163,7 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".canary"
             versionNameSuffix = "-canary"
-            manifestPlaceholders["appLabel"] = "Fluxer Canary"
+            manifestPlaceholders["appLabel"] = "Ozvi se Canary"
             manifestPlaceholders["buildEnvironment"] = "canary"
             manifestPlaceholders["appIconAliasPrefix"] = "com.fluxer.canary.MainActivity"
             manifestPlaceholders["measureApiKey"] =
@@ -175,7 +175,7 @@ android {
         }
         create("stable") {
             dimension = "environment"
-            manifestPlaceholders["appLabel"] = "Fluxer"
+            manifestPlaceholders["appLabel"] = "Ozvi se"
             manifestPlaceholders["buildEnvironment"] = "stable"
             manifestPlaceholders["measureApiKey"] =
                 readMeasureAndroidApiKey(
@@ -186,7 +186,7 @@ android {
         }
         create("beta") {
             dimension = "environment"
-            manifestPlaceholders["appLabel"] = "Fluxer Beta"
+            manifestPlaceholders["appLabel"] = "Ozvi se Beta"
             manifestPlaceholders["buildEnvironment"] = "beta"
             manifestPlaceholders["measureApiKey"] =
                 readMeasureAndroidApiKey(
