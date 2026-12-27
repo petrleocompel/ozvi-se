@@ -1,0 +1,202 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Ozvi se AltStore IPA
+
+# Builds an unsigned IPA of Ozvi se and, when asked, publishes it as a GitHub
+# release together with an AltStore source. AltStore and SideStore sign the
+# app with the user's own Apple ID, so no certificate or secret is needed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a GitHub release with the IPA and the AltStore source
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build unsigned IPA
+    runs-on: xcode-27
+    timeout-minutes: 120
+    env:
+      LANG: en_US.UTF-8
+      LC_ALL: en_US.UTF-8
+      LANGUAGE: en_US.UTF-8
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.version.outputs.build }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Sync submodules
+        run: git submodule update --init --recursive
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Set up Flutter
+        uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+
+      - name: Restore pub cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Configure iOS store build tree
+        run: dart tool/configure_build.dart --profile=ios-store
+
+      - name: Set up Rust and native asset build hooks
+        run: |
+          if ! command -v cargo >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+              | sh -s -- -y --profile minimal --default-toolchain stable
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            . "$HOME/.cargo/env"
+          fi
+          rustup target add aarch64-apple-ios
+          (cd fluxer && rustup toolchain install && rustup target add aarch64-apple-ios)
+          flutter config --enable-native-assets
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Run build_runner
+        run: dart run build_runner build
+
+      - name: Read version
+        id: version
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)"
+          if [ -z "$VERSION" ]; then
+            echo "::error::Could not read the version from pubspec.yaml."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "::notice::Building Ozvi se $VERSION ($BUILD_NUMBER)"
+
+      - name: Build unsigned app
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build }}
+        run: |
+          flutter build ios \
+            --release \
+            --flavor stable \
+            --no-codesign \
+            --build-name "$VERSION" \
+            --build-number "$BUILD_NUMBER" \
+            --dart-define-from-file=tool/dart_defines/stable.json \
+            --dart-define=PUSH_PROVIDER=apns \
+            --dart-define=OBSERVABILITY_REPORTING=false \
+            --dart-define=BUILD_TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+      - name: Package IPA
+        run: |
+          tool/ozvi_se/package_altstore_ipa.sh \
+            build/ios/iphoneos/Runner.app \
+            build/ozvi-se/ozvi-se.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: ozvi-se-ipa
+          path: build/ozvi-se/ozvi-se.ipa
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      BUILD_NUMBER: ${{ needs.build.outputs.build }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+
+      - name: Download IPA artifact
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: ozvi-se-ipa
+          path: dist
+
+      - name: Write AltStore source
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG="ozvi-se-$VERSION-$BUILD_NUMBER"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          python3 tool/ozvi_se/altstore_source.py \
+            --ipa dist/ozvi-se.ipa \
+            --download-url "https://github.com/$REPOSITORY/releases/download/$TAG/ozvi-se.ipa" \
+            --notes "Built from Fluxer $VERSION." \
+            --output dist/altstore-source.json
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          SOURCE_URL="https://github.com/$REPOSITORY/releases/latest/download/altstore-source.json"
+          {
+            echo "Unsigned IPA of Ozvi se for AltStore and SideStore, built from Fluxer $VERSION."
+            echo
+            echo "**Install:** in AltStore, open Sources, tap +, and add"
+            echo
+            echo '```'
+            echo "$SOURCE_URL"
+            echo '```'
+            echo
+            echo "Or download \`ozvi-se.ipa\` and open it with AltStore or SideStore."
+            echo
+            echo "**Limits of an app installed this way**"
+            echo
+            echo "- No push notifications. A message or a call only shows while the app is open."
+            echo "- No sharing into the app from other apps, and no screen sharing from the phone."
+            echo "- With a free Apple ID the app has to be refreshed every 7 days."
+            echo
+            echo "This is an unofficial fork and is not affiliated with or endorsed by Fluxer."
+          } > dist/notes.md
+          gh release create "$TAG" \
+            --repo "$REPOSITORY" \
+            --target "$TARGET_SHA" \
+            --title "Ozvi se $VERSION ($BUILD_NUMBER)" \
+            --notes-file dist/notes.md \
+            --latest \
+            dist/ozvi-se.ipa \
+            dist/altstore-source.json

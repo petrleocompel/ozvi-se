@@ -57,9 +57,29 @@ The code is in `lib/features/senior_mode/`, with tests in `test/features/senior_
 ## Status
 
 - This fork is not affiliated with or endorsed by Fluxer.
-- There are no published builds. You build it yourself.
+- There is an unsigned build for iPhone and iPad that you install with AltStore, see [Install on an iPhone or iPad](#install-on-an-iphone-or-ipad). There is no Android build yet.
 - The name and the default icon are its own. The app identifiers, the text inside the app, the other icons you can pick in **Settings → App icon** and the desktop icons are still Fluxer's. Fluxer's [name and marks policy](https://fluxer.com/governance#name-and-marks) asks a distributed fork to use its own name and logo, so replace those before you give a build to anyone.
 - It has been run on iOS simulators with sample people, on a phone and a tablet. It has not been used with a real account on a device yet. The Android and desktop builds are untried.
+
+## Install on an iPhone or iPad
+
+The app is not in the App Store. You install it with [AltStore](https://altstore.io) or [SideStore](https://sidestore.io), which sign it with your own Apple ID.
+
+In AltStore, open **Sources**, tap **+** and add:
+
+```
+https://github.com/petrleocompel/ozvi-se/releases/latest/download/altstore-source.json
+```
+
+Or download `ozvi-se.ipa` from the [latest release](https://github.com/petrleocompel/ozvi-se/releases/latest) and open it with AltStore or SideStore.
+
+An app installed this way has limits:
+
+- It gets no push notifications. A message or a call only shows while the app is open.
+- You can't share into it from other apps, and it can't share the phone's screen.
+- With a free Apple ID it has to be refreshed every 7 days, which AltStore does when it can reach your computer.
+
+To make a new build, run the **Ozvi se AltStore IPA** workflow in the Actions tab. It builds the IPA on GitHub and publishes it as a release with the AltStore source. It needs no certificate or secret.
 
 ## Screenshots
 
