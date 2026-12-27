@@ -1,3 +1,7 @@
+<p align="center">
+  <img alt="Ozvi se logo: a speech bubble with a heart" src="docs/media/ozvi-se-icon.svg" width="120">
+</p>
+
 <h1 align="center">Ozvi se</h1>
 
 <p align="center">
@@ -44,6 +48,7 @@ A helper sets it up in **Settings → Accessibility → Senior mode**: turn it o
 The fork also changes:
 
 - The name under the icon on iOS and Android, to "Ozvi se".
+- The app icon, the launch logo, the notification icon and the logo on the call screen, to a speech bubble with a heart. The sources are `docs/media/ozvi-se-icon.svg` and `docs/media/ozvi-se-symbol.svg`.
 - The build defaults, so builds made with the files in `tool/dart_defines/` start with senior mode on (`SENIOR_MODE_DEFAULT`).
 - Fastlane, which gets a lane that takes the screenshots above.
 
@@ -53,7 +58,7 @@ The code is in `lib/features/senior_mode/`, with tests in `test/features/senior_
 
 - This fork is not affiliated with or endorsed by Fluxer.
 - There are no published builds. You build it yourself.
-- Only the name under the icon is changed. The icon, the app identifiers and the text inside the app are still Fluxer's. Fluxer's [name and marks policy](https://fluxer.com/governance#name-and-marks) asks a distributed fork to use its own name and logo, so replace those before you give a build to anyone.
+- The name and the default icon are its own. The app identifiers, the text inside the app, the other icons you can pick in **Settings → App icon** and the desktop icons are still Fluxer's. Fluxer's [name and marks policy](https://fluxer.com/governance#name-and-marks) asks a distributed fork to use its own name and logo, so replace those before you give a build to anyone.
 - It has been run on iOS simulators with sample people, on a phone and a tablet. It has not been used with a real account on a device yet. The Android and desktop builds are untried.
 
 ## Screenshots
