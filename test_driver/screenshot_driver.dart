@@ -4,7 +4,8 @@ import 'dart:io';
 import 'package:integration_test/integration_test_driver_extended.dart';
 
 /// Host side of `integration_test/screenshots`. Screenshots land in
-/// `SCREENSHOT_DIR/<name>.png`.
+/// `SCREENSHOT_DIR/<name>.png`, with `SCREENSHOT_NAME_PREFIX` put in front of
+/// the file name so two devices can share the directory.
 ///
 /// With `SCREENSHOT_SIMULATOR_UDID` and `SCREENSHOT_CAPTURE_PORT` set, the test
 /// asks this process for each capture while its scene is on screen and the
@@ -20,7 +21,15 @@ Future<void> main() async {
   final int port =
       int.tryParse(environment['SCREENSHOT_CAPTURE_PORT'] ?? '') ?? 0;
 
-  File fileFor(String name) => File('${directory.path}/$name.png');
+  final String prefix = environment['SCREENSHOT_NAME_PREFIX'] ?? '';
+
+  File fileFor(String name) {
+    final int slash = name.lastIndexOf('/') + 1;
+    return File(
+      '${directory.path}/${name.substring(0, slash)}$prefix'
+      '${name.substring(slash)}.png',
+    );
+  }
 
   HttpServer? server;
   if (simulator.isNotEmpty && port != 0) {

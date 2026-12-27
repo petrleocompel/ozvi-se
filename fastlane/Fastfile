@@ -849,7 +849,8 @@ platform :ios do
         with_env_values(
           "SCREENSHOT_DIR" => output_directory,
           "SCREENSHOT_SIMULATOR_UDID" => udid,
-          "SCREENSHOT_CAPTURE_PORT" => capture_port
+          "SCREENSHOT_CAPTURE_PORT" => capture_port,
+          "SCREENSHOT_NAME_PREFIX" => name_prefix
         ) do
           sh(
             "flutter", "drive",
@@ -861,8 +862,7 @@ platform :ios do
             "--dart-define=PUSH_PROVIDER=apns",
             "--dart-define=SCREENSHOT_LOCALES=#{locales}",
             "--dart-define=SCREENSHOT_APPEARANCE=#{appearance}",
-            "--dart-define=SCREENSHOT_CAPTURE_PORT=#{capture_port}",
-            "--dart-define=SCREENSHOT_NAME_PREFIX=#{name_prefix}"
+            "--dart-define=SCREENSHOT_CAPTURE_PORT=#{capture_port}"
           )
         end
       end

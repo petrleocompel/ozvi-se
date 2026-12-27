@@ -25,10 +25,6 @@ const String _appearance = String.fromEnvironment(
   defaultValue: 'light',
 );
 
-/// Put before every file name, so the screenshots of several devices can sit
-/// in one language directory, e.g. `ipad-`.
-const String _namePrefix = String.fromEnvironment('SCREENSHOT_NAME_PREFIX');
-
 const Map<String, String> _fastlaneLocales = <String, String>{
   'cs': 'cs',
   'en': 'en-US',
@@ -85,10 +81,7 @@ void main() {
         final String orientation = screen.width > screen.height
             ? 'landscape-'
             : '';
-        await _capture(
-          binding,
-          '$directory/$_namePrefix$orientation${scene.fileName}',
-        );
+        await _capture(binding, '$directory/$orientation${scene.fileName}');
         await disposeSeniorScene(tester);
       });
     }
