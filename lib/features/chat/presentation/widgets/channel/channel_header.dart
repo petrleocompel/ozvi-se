@@ -35,6 +35,7 @@ import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/search/presentation/pages/mobile_page.dart';
+import 'package:fluxer_app/features/senior_mode/providers/senior_mode_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/navigation/chat_back.dart';
 import 'package:fluxer_app/features/shell/navigation/invoke_shell_back.dart';
@@ -299,9 +300,10 @@ class ChannelHeader extends ConsumerWidget {
     required DmConversation? dm,
     required bool isPersonalNotes,
   }) {
-    final bool showFavorites = ref.watch(
-      appearancePreferencesProvider.select((s) => s.showFavorites),
-    );
+    final bool senior = ref.watch(seniorModeProvider);
+    final bool showFavorites =
+        !senior &&
+        ref.watch(appearancePreferencesProvider.select((s) => s.showFavorites));
     final String? targetChannelId = channel?.id ?? dm?.id;
     final bool isFavorite =
         showFavorites &&
@@ -486,7 +488,7 @@ class ChannelHeader extends ConsumerWidget {
                         ),
                       ),
                     ),
-                  if (dm != null && canStartDmCall(dm)) ...[
+                  if (dm != null && canStartDmCall(dm) && !senior) ...[
                     FluxerButton.circle(
                       icon: PhosphorIconsFill.phone,
                       variant: FluxerButtonVariant.secondary,

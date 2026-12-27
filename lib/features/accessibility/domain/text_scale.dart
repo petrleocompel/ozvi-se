@@ -79,16 +79,30 @@ TextScaler chatMessageTextScaler(TextScaler systemScaler, double scaleRatio) {
 
 const TextScaler kIconInitialsTextScaler = TextScaler.noScaling;
 
+TextScaler boostedAppTextScaler(TextScaler scaler, double boost) {
+  final TextScaler clamped = clampAppTextScaler(scaler);
+  if (boost == 1) {
+    return clamped;
+  }
+  return TextScaler.linear(
+    (clamped.scale(1) * boost).clamp(kAppTextScaleMin, kAppTextScaleMax),
+  );
+}
+
 class FluxerAppTextScale extends StatelessWidget {
-  const FluxerAppTextScale({required this.child, super.key});
+  const FluxerAppTextScale({required this.child, this.boost = 1, super.key});
 
   final Widget child;
+  final double boost;
 
   @override
   Widget build(BuildContext context) {
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(
-        textScaler: clampAppTextScaler(MediaQuery.textScalerOf(context)),
+        textScaler: boostedAppTextScaler(
+          MediaQuery.textScalerOf(context),
+          boost,
+        ),
       ),
       child: child,
     );

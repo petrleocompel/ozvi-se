@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/discovery/presentation/widgets/discovery_sid
 import 'package:fluxer_app/features/dm/presentation/widgets/dm_list.dart';
 import 'package:fluxer_app/features/favorites/presentation/favorites_sidebar.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_navbar.dart';
+import 'package:fluxer_app/features/senior_mode/presentation/senior_home.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/iphone_duo_hosted_ui.dart';
 import 'package:fluxer_app/features/shell/presentation/app_bottom_nav_bar.dart';
@@ -150,6 +151,17 @@ Widget mobileSidebarForLocation(
   double peekContentInset = 0,
 }) {
   final Widget sidebar = desktopSidebarForLocation(context, location);
+  return SeniorHomeSwitch(
+    location: location,
+    child: _mobileSidebar(context, sidebar, peekContentInset),
+  );
+}
+
+Widget _mobileSidebar(
+  BuildContext context,
+  Widget sidebar,
+  double peekContentInset,
+) {
   return ColoredBox(
     color: context.colors.channelSidebarBackground,
     child: SafeArea(
@@ -195,13 +207,20 @@ Widget mobileBottomNav({
     children: <Widget>[
       const VoiceCallBar(),
       const OtherAccountCallBar(),
-      if (!hostedUi) ...<Widget>[
-        Divider(height: 1, color: context.colors.borderColor),
-        AppBottomNavBar(
+      if (!hostedUi)
+        SeniorBottomNavSwitch(
           currentIndex: currentIndex,
-          onBranchSelected: onBranchSelected,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Divider(height: 1, color: context.colors.borderColor),
+              AppBottomNavBar(
+                currentIndex: currentIndex,
+                onBranchSelected: onBranchSelected,
+              ),
+            ],
+          ),
         ),
-      ],
     ],
   );
 }

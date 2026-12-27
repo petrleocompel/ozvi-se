@@ -605,6 +605,20 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     label: _l((l10n) => l10n.accessibilitySaturationTitle),
   ),
   _UserSettingsSearchOption(
+    id: 'accessibility:senior-mode',
+    section: UserSettingsSection.accessibility,
+    fieldId: 'senior-mode',
+    label: _l((l10n) => l10n.seniorModeEnableLabel),
+    description: _l((l10n) => l10n.seniorModeEnableDescription),
+  ),
+  _UserSettingsSearchOption(
+    id: 'accessibility:senior-mode-people',
+    section: UserSettingsSection.accessibility,
+    fieldId: 'senior-mode',
+    label: _l((l10n) => l10n.seniorModePeopleLabel),
+    description: _l((l10n) => l10n.seniorModePeopleDescription),
+  ),
+  _UserSettingsSearchOption(
     id: 'accessibility:underline-links',
     section: UserSettingsSection.accessibility,
     fieldId: 'visual',

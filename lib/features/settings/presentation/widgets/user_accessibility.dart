@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart'
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/accessibility/domain/resolve_reduced_motion.dart';
 import 'package:fluxer_app/features/accessibility/providers/effective_motion_preferences_provider.dart';
+import 'package:fluxer_app/features/senior_mode/presentation/senior_settings_section.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/accessibility_saturation_slider.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_accessibility_animation_section.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_accessibility_keyboard_section.dart';
@@ -58,10 +59,10 @@ class UserAccessibility extends ConsumerWidget {
             const ExcludeSemantics(child: UserAccessibilityPreview()),
             SizedBox(height: layout.s8),
           ],
+          const SeniorModeSettingsSection(isFirst: true),
           FluxerSettingsSection(
             sectionId: 'visual',
             title: l10n.accessibilityVisualGroupTitle,
-            isFirst: true,
             children: [
               FluxerSettingsSubsection(
                 title: l10n.accessibilitySaturationTitle,

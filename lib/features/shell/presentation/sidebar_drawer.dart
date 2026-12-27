@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/route_kind.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
+import 'package:fluxer_app/features/senior_mode/providers/senior_mode_provider.dart';
 import 'package:fluxer_app/features/shell/navigation/back_handler.dart';
 import 'package:fluxer_app/features/shell/navigation/back_resolver.dart';
 import 'package:fluxer_app/features/shell/navigation/chat_back.dart';
@@ -532,7 +533,7 @@ class _DrawerSliderLayer extends ConsumerWidget {
     return ChatOnScreenScope(
       onScreen: peek || revealSide == RevealSide.main,
       child: ChatSwipeToReplyScope(
-        enabled: !peek,
+        enabled: !peek && !ref.watch(seniorModeProvider),
         child: IgnorePointer(
           ignoring: peek,
           child: RepaintBoundary(child: slider),

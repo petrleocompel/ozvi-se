@@ -1,8 +1,38 @@
 import 'package:fluxer_app/core/audio/notification_sound_cooldown.dart';
+import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_codec.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_key.dart';
 
 abstract final class LocalSettingKeys {
+  static const DeviceFlag seniorModeEnabled = DeviceFlag(
+    'senior_mode_enabled',
+    // ignore: avoid_redundant_argument_values -- set by SENIOR_MODE_DEFAULT
+    defaultValue: AppBuildConfig.seniorModeDefault,
+  );
+  static const DeviceSettingKey<List<String>> seniorModePeople =
+      DeviceSettingKey<List<String>>(
+        'senior_mode_people',
+        defaultValue: <String>[],
+        codec: StringListSettingCodec(),
+      );
+  static const DeviceSettingKey<int> seniorModeTextSize = DeviceSettingKey<int>(
+    'senior_mode_text_size',
+    defaultValue: 1,
+    codec: IntSettingCodec(),
+  );
+  static const DeviceFlag seniorModeCallsEnabled = DeviceFlag(
+    'senior_mode_calls_enabled',
+    defaultValue: true,
+  );
+  static const DeviceFlag seniorModePhotosEnabled = DeviceFlag(
+    'senior_mode_photos_enabled',
+    defaultValue: true,
+  );
+  static const DeviceFlag seniorModeVoiceMessagesEnabled = DeviceFlag(
+    'senior_mode_voice_messages_enabled',
+    defaultValue: true,
+  );
+
   static const DeviceFlag hapticsEnabled = DeviceFlag(
     'haptics_enabled',
     defaultValue: true,

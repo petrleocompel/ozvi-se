@@ -95,6 +95,7 @@ import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart'
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/members/presentation/widgets/role_icon.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
+import 'package:fluxer_app/features/senior_mode/providers/senior_mode_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
@@ -925,6 +926,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         );
     final bool doubleTapEnabled =
         touchInput &&
+        !ref.watch(seniorModeProvider) &&
         !widget.inboxPreviewMode &&
         !isFailed &&
         !isSending &&

@@ -37,8 +37,9 @@ class FluxerLayoutTheme extends ThemeExtension<FluxerLayoutTheme> {
     required this.groupRowInset,
   });
 
-  factory FluxerLayoutTheme.scaled() {
+  factory FluxerLayoutTheme.scaled({bool senior = false}) {
     double s(double base) => base;
+    double c(double base, double seniorBase) => senior ? seniorBase : base;
     BorderRadius r(double base) => BorderRadius.all(Radius.circular(base));
 
     return FluxerLayoutTheme(
@@ -63,16 +64,16 @@ class FluxerLayoutTheme extends ThemeExtension<FluxerLayoutTheme> {
       sidebarWidth: s(270),
       headerHeight: s(56),
       guildListWidth: s(72),
-      mobileBottomNavHeight: s(60),
+      mobileBottomNavHeight: c(60, 76),
       userAreaHeight: s(72),
-      switchTrackWidth: s(44),
-      switchTrackHeight: s(24),
-      switchThumbSize: s(20),
+      switchTrackWidth: c(44, 56),
+      switchTrackHeight: c(24, 32),
+      switchThumbSize: c(20, 28),
       switchThumbInset: s(2),
-      switchIconSize: s(12),
-      settingsSwitchRowMinHeight: s(44),
-      settingsSwitchGroupedRowMinHeight: s(68),
-      touchTargetMin: s(44),
+      switchIconSize: c(12, 16),
+      settingsSwitchRowMinHeight: c(44, 56),
+      settingsSwitchGroupedRowMinHeight: c(68, 76),
+      touchTargetMin: c(44, 52),
       pageGutter: s(16),
       groupRowInset: s(16),
     );

@@ -28,18 +28,22 @@ SystemUiOverlayStyle fluxerSystemUiOverlayStyle({
 
 final Expando<ThemeData> _darkThemeCache = Expando<ThemeData>();
 final Expando<ThemeData> _lightThemeCache = Expando<ThemeData>();
+final Expando<ThemeData> _seniorDarkThemeCache = Expando<ThemeData>();
+final Expando<ThemeData> _seniorLightThemeCache = Expando<ThemeData>();
 
 ThemeData cachedFluxerTheme({
   required FluxerColorTheme colorTheme,
   Brightness brightness = Brightness.dark,
+  bool senior = false,
 }) {
-  final Expando<ThemeData> cache = brightness == Brightness.dark
-      ? _darkThemeCache
-      : _lightThemeCache;
+  final bool dark = brightness == Brightness.dark;
+  final Expando<ThemeData> cache = senior
+      ? (dark ? _seniorDarkThemeCache : _seniorLightThemeCache)
+      : (dark ? _darkThemeCache : _lightThemeCache);
   return cache[colorTheme] ??= buildFluxerTheme(
     colorTheme: colorTheme,
     textTheme: FluxerTextTheme.forColors(colorTheme),
-    layoutTheme: FluxerLayoutTheme.scaled(),
+    layoutTheme: FluxerLayoutTheme.scaled(senior: senior),
     brightness: brightness,
   );
 }

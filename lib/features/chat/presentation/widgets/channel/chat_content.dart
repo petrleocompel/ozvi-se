@@ -22,6 +22,7 @@ import 'package:fluxer_app/features/search/domain/header_state.dart';
 import 'package:fluxer_app/features/search/presentation/widgets/results/panel.dart';
 import 'package:fluxer_app/features/search/providers/header_provider.dart';
 import 'package:fluxer_app/features/search/providers/results_provider.dart';
+import 'package:fluxer_app/features/senior_mode/presentation/senior_call_row.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/providers/layout/popup_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/dm_call_e2ee_footer.dart';
@@ -301,6 +302,7 @@ class _ChannelChatContentState extends ConsumerState<ChannelChatContent> {
           child: Column(
             children: <Widget>[
               if (widget.showTopBar) ChannelHeader(channelId: widget.channelId),
+              if (widget.showTopBar) SeniorCallRow(channelId: widget.channelId),
               if (widget.showCallPanels) ...<Widget>[
                 DmCallE2eeFooter(channelId: widget.channelId),
                 DirectVoiceSessionStrip(channelId: widget.channelId),

@@ -40,7 +40,9 @@ class ResizableShellSidebarLayout extends ConsumerWidget {
         );
     final double channelSidebarWidth = leftPanelWidth - layout.guildListWidth;
     final bool showResizeHandle =
-        !collapsed && shellSidebarResizeEnabled(context);
+        !collapsed &&
+        shellSidebarResizeEnabled(context) &&
+        !HandheldLayoutScope.of(context);
     final double resizeHandleBottomInset =
         isMobileLayout(context) && isPinnedSidebarLayout(context)
         ? 0

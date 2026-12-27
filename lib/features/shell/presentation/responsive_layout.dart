@@ -34,6 +34,29 @@ abstract final class Breakpoints {
 
 enum LayoutMode { mobile, tablet, desktop }
 
+/// Keeps the handheld layout at every window size and with every pointer, so
+/// the app has one shape instead of turning into the desktop one on a tablet
+/// held sideways or as soon as a mouse moves.
+class HandheldLayoutScope extends InheritedWidget {
+  const HandheldLayoutScope({
+    required this.enabled,
+    required super.child,
+    super.key,
+  });
+
+  final bool enabled;
+
+  static bool of(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<HandheldLayoutScope>()
+          ?.enabled ??
+      false;
+
+  @override
+  bool updateShouldNotify(HandheldLayoutScope oldWidget) =>
+      enabled != oldWidget.enabled;
+}
+
 LayoutMode layoutModeOf(double referenceExtent) {
   if (referenceExtent < Breakpoints.mobile) {
     return LayoutMode.mobile;
@@ -46,7 +69,14 @@ LayoutMode layoutModeOf(double referenceExtent) {
 
 double layoutReferenceExtentOf(Size size) => math.min(size.width, size.height);
 
-LayoutMode layoutModeOfSize(Size size, {bool desktopPointer = false}) {
+LayoutMode layoutModeOfSize(
+  Size size, {
+  bool desktopPointer = false,
+  bool handheldOnly = false,
+}) {
+  if (handheldOnly) {
+    return LayoutMode.mobile;
+  }
   if (desktopPointer) {
     return size.width < kDesktopPointerUiMinWidth
         ? LayoutMode.mobile
@@ -62,6 +92,7 @@ LayoutMode layoutModeOfSize(Size size, {bool desktopPointer = false}) {
 LayoutMode layoutModeOfContext(BuildContext context) => layoutModeOfSize(
   MediaQuery.sizeOf(context),
   desktopPointer: usesDesktopPointerUi(context),
+  handheldOnly: HandheldLayoutScope.of(context),
 );
 
 bool isMobileLayout(BuildContext context) =>
@@ -99,11 +130,11 @@ bool shellUsesPhoneChatSlideTransition(BuildContext context) {
   return true;
 }
 
-bool isPinnedSidebarLayoutSize(Size size) {
+bool isPinnedSidebarLayoutSize(Size size, {bool handheldOnly = false}) {
   if (layoutReferenceExtentOf(size) < Breakpoints.mobile) {
     return false;
   }
-  if (layoutModeOfSize(size) != LayoutMode.mobile) {
+  if (layoutModeOfSize(size, handheldOnly: handheldOnly) != LayoutMode.mobile) {
     return false;
   }
   return size.width >= Breakpoints.pinnedShellMinWidth;
@@ -111,7 +142,10 @@ bool isPinnedSidebarLayoutSize(Size size) {
 
 bool isPinnedSidebarLayout(BuildContext context) =>
     isMobileLayout(context) &&
-    isPinnedSidebarLayoutSize(MediaQuery.sizeOf(context));
+    isPinnedSidebarLayoutSize(
+      MediaQuery.sizeOf(context),
+      handheldOnly: HandheldLayoutScope.of(context),
+    );
 
 bool isCompactWideMobileLayout(BuildContext context) {
   final Size size = MediaQuery.sizeOf(context);

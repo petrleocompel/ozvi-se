@@ -43,6 +43,8 @@ import 'package:fluxer_app/features/notifications/presentation/notifications_pag
 import 'package:fluxer_app/features/notifications/presentation/recent_mentions_page.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/inbox_tab_redirect.dart';
 import 'package:fluxer_app/features/profile/presentation/profile_page.dart';
+import 'package:fluxer_app/features/senior_mode/domain/senior_mode.dart';
+import 'package:fluxer_app/features/senior_mode/providers/senior_mode_provider.dart';
 import 'package:fluxer_app/features/settings/domain/guild/settings_tab.dart';
 import 'package:fluxer_app/features/settings/presentation/guild_settings_modal.dart'
     deferred as guild_settings;
@@ -275,15 +277,25 @@ GoRouter fluxerRouter(Ref ref) {
         if (!ref.read(splashExitAllowedProvider)) {
           return null;
         }
+        final String? pendingPushPath = currentAccountPendingNavigationPath(
+          pending: ref.read(pendingPushNotificationPathProvider),
+          currentUserId: ref.read(currentUserIdProvider),
+        );
+        // Senior mode always opens on the people list instead of wherever the
+        // app was left, unless a notification or a link asked for a place.
+        if (seniorLaunchOpensPeopleList(
+          seniorMode: ref.read(seniorModeProvider),
+          requestedPath: pendingPushPath,
+          rememberedLocation: ref.read(preReconnectingLocationProvider),
+        )) {
+          return RoutePaths.me;
+        }
         return ref
             .read(preReconnectingLocationProvider.notifier)
             .takeOrRestore(
               ref.read(fluxerDatabaseProvider),
               currentUserId: ref.read(currentUserIdProvider),
-              preferredPath: currentAccountPendingNavigationPath(
-                pending: ref.read(pendingPushNotificationPathProvider),
-                currentUserId: ref.read(currentUserIdProvider),
-              ),
+              preferredPath: pendingPushPath,
             );
       }
 
@@ -699,7 +711,11 @@ GoRouter fluxerRouter(Ref ref) {
                 path: '/channels/@me',
                 name: RouteNames.dms,
                 redirect: (BuildContext context, GoRouterState state) {
-                  if (!shouldAutoSelectDmChannel(context)) {
+                  // Senior mode waits for a person to be picked instead of
+                  // opening whichever conversation was last, which may be
+                  // with someone outside the chosen people.
+                  if (ref.read(seniorModeProvider) ||
+                      !shouldAutoSelectDmChannel(context)) {
                     return null;
                   }
                   return resolveDmRootRedirect(

@@ -20,6 +20,10 @@ class AppBuildConfig {
     defaultValue: true,
   );
   // ignore: do_not_use_environment -- compile-time build flavor config
+  static const bool seniorModeDefault = bool.fromEnvironment(
+    'SENIOR_MODE_DEFAULT',
+  );
+  // ignore: do_not_use_environment -- compile-time build flavor config
   static const String _buildTimestampValue = String.fromEnvironment(
     'BUILD_TIMESTAMP',
   );

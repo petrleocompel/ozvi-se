@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/router/shell_location_resolver.dart';
 import 'package:fluxer_app/features/notifications/presentation/inbox_sheet.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/current_user_profile_sheet.dart';
+import 'package:fluxer_app/features/senior_mode/providers/senior_mode_provider.dart';
 import 'package:fluxer_app/features/shell/navigation/chat_back.dart';
 import 'package:fluxer_app/features/shell/utils/popup_navigation.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -46,7 +47,7 @@ Future<void> _openSplitDmChannelIfNeeded(
   BuildContext context,
   WidgetRef ref,
 ) async {
-  if (!shouldAutoSelectDmChannel(context)) {
+  if (ref.read(seniorModeProvider) || !shouldAutoSelectDmChannel(context)) {
     return;
   }
   final GoRouter router = GoRouter.of(context);

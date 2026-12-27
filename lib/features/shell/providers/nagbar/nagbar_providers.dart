@@ -7,6 +7,8 @@ import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preference_field.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_dirty.dart';
+import 'package:fluxer_app/features/senior_mode/domain/senior_nagbars.dart';
+import 'package:fluxer_app/features/senior_mode/providers/senior_mode_provider.dart';
 import 'package:fluxer_app/features/settings/providers/commerce/premium_settings_state_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
@@ -336,6 +338,12 @@ Future<List<NagbarState>> visibleNagbars(Ref ref) async {
       dismissible: true,
     ),
   ];
+  if (ref.watch(seniorModeProvider)) {
+    return selectVisibleNagbars(<NagbarState>[
+      for (final NagbarState nagbar in nagbars)
+        if (!kSeniorHiddenNagbars.contains(nagbar.type)) nagbar,
+    ]);
+  }
   return selectVisibleNagbars(nagbars);
 }
 

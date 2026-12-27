@@ -8,6 +8,8 @@ import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/presentation/widgets/group_dm_avatar.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
+import 'package:fluxer_app/features/senior_mode/presentation/senior_action_button.dart';
+import 'package:fluxer_app/features/senior_mode/providers/senior_mode_provider.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/incoming_call_desktop_card.dart';
@@ -79,6 +81,25 @@ Future<String?> showIncomingVoiceCallSheet(
       channelId: channelId,
       dm: dm,
       callerName: headerTitle,
+    );
+  }
+  if (ref.read(seniorModeProvider)) {
+    // Senior mode shows the caller once, as tall as the two buttons need, and
+    // nothing but those buttons puts the call away.
+    return FluxerBottomSheet.show<String>(
+      context,
+      useRootNavigator: true,
+      showDragHandle: false,
+      enableDrag: false,
+      isDismissible: false,
+      builder: (BuildContext sheetContext, _) => Padding(
+        padding: EdgeInsets.only(top: context.layout.s4),
+        child: _IncomingVoiceCallSheetBody(
+          sheetContext: sheetContext,
+          scrollController: null,
+          channelId: channelId,
+        ),
+      ),
     );
   }
   return FluxerBottomSheet.showScrollable<String>(
@@ -172,7 +193,7 @@ class _IncomingVoiceCallSheetBody extends ConsumerStatefulWidget {
   });
 
   final BuildContext sheetContext;
-  final ScrollController scrollController;
+  final ScrollController? scrollController;
   final String channelId;
 
   @override
@@ -228,6 +249,7 @@ class _IncomingVoiceCallSheetBodyState
       l10n: l10n,
     );
     final layout = context.layout;
+    final bool senior = ref.watch(seniorModeProvider);
     return SingleChildScrollView(
       controller: widget.scrollController,
       padding: FluxerBottomSheet.scrollViewPadding(
@@ -261,46 +283,69 @@ class _IncomingVoiceCallSheetBodyState
           Text(
             centeredName,
             textAlign: TextAlign.center,
-            style: context.textStyles.channelName,
+            style: senior
+                ? context.textStyles.heading.copyWith(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w700,
+                  )
+                : context.textStyles.channelName,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           SizedBox(height: layout.s4),
-          FilledButton.icon(
-            onPressed: () => _pop(kIncomingVoiceResultAccept),
-            icon: PhosphorIcon(
-              PhosphorIconsFill.phone,
-              size: 18,
-              color: context.colors.textPrimary,
+          if (senior) ...<Widget>[
+            SeniorActionButton(
+              label: l10n.incomingVoiceCallAccept,
+              icon: PhosphorIconsFill.phone,
+              tone: SeniorButtonTone.positive,
+              minHeight: 72,
+              onPressed: () => _pop(kIncomingVoiceResultAccept),
             ),
-            label: Text(l10n.incomingVoiceCallAccept),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(double.infinity, 48),
+            SizedBox(height: layout.s4),
+            SeniorActionButton(
+              label: l10n.incomingVoiceCallDecline,
+              icon: PhosphorIconsBold.x,
+              tone: SeniorButtonTone.danger,
+              minHeight: 72,
+              onPressed: () => _pop(kIncomingVoiceResultReject),
             ),
-          ),
-          SizedBox(height: layout.s3),
-          FilledButton.icon(
-            onPressed: () => _pop(kIncomingVoiceResultReject),
-            icon: PhosphorIcon(
-              PhosphorIconsBold.x,
-              size: 18,
-              color: context.colors.buttonDangerText,
+          ] else ...<Widget>[
+            FilledButton.icon(
+              onPressed: () => _pop(kIncomingVoiceResultAccept),
+              icon: PhosphorIcon(
+                PhosphorIconsFill.phone,
+                size: 18,
+                color: context.colors.textPrimary,
+              ),
+              label: Text(l10n.incomingVoiceCallAccept),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
+              ),
             ),
-            label: Text(l10n.incomingVoiceCallDecline),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(double.infinity, 48),
-              backgroundColor: context.colors.buttonDangerFill,
-              foregroundColor: context.colors.buttonDangerText,
+            SizedBox(height: layout.s3),
+            FilledButton.icon(
+              onPressed: () => _pop(kIncomingVoiceResultReject),
+              icon: PhosphorIcon(
+                PhosphorIconsBold.x,
+                size: 18,
+                color: context.colors.buttonDangerText,
+              ),
+              label: Text(l10n.incomingVoiceCallDecline),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
+                backgroundColor: context.colors.buttonDangerFill,
+                foregroundColor: context.colors.buttonDangerText,
+              ),
             ),
-          ),
-          SizedBox(height: layout.s3),
-          OutlinedButton(
-            onPressed: () => _pop(kIncomingVoiceResultIgnore),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(double.infinity, 48),
+            SizedBox(height: layout.s3),
+            OutlinedButton(
+              onPressed: () => _pop(kIncomingVoiceResultIgnore),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(double.infinity, 48),
+              ),
+              child: Text(l10n.incomingVoiceCallIgnore),
             ),
-            child: Text(l10n.incomingVoiceCallIgnore),
-          ),
+          ],
         ],
       ),
     );

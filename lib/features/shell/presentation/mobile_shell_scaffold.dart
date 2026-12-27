@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/router/shell_location_resolver.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/senior_mode/presentation/senior_home.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/adaptive_shell_tab_bar.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/iphone_duo_hosted_ui.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/material_wrap.dart';
@@ -125,11 +126,14 @@ class AppLayoutShell extends ConsumerWidget {
     if (!PlatformInfo.isIOS26OrHigher()) {
       return shell;
     }
+    final bool hostedTabs =
+        usesIphoneDuoHostedUi(context) &&
+        !seniorModeHidesTabs(ref, currentIndex: navigationShell.currentIndex);
     return AdaptiveScaffold(
       backgroundColor: context.colors.backgroundPrimary,
       resizeToAvoidBottomInset: false,
-      tabBarHidden: !usesIphoneDuoHostedUi(context),
-      bottomNavigationBar: usesIphoneDuoHostedUi(context)
+      tabBarHidden: !hostedTabs,
+      bottomNavigationBar: hostedTabs
           ? adaptiveShellTabBar(
               context: context,
               ref: ref,

@@ -33,6 +33,7 @@ import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/toggle/sheet_menu_item.dart';
 import 'package:fluxer_app/features/favorites/utils/message_targets.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
+import 'package:fluxer_app/features/senior_mode/providers/senior_mode_provider.dart';
 import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
@@ -117,24 +118,36 @@ Future<MessageAction?> showMessageBottomSheet(
     canPublish: canPublish,
     isPreviewing: isPreviewing,
   );
+  Widget body(ScrollController? scrollController) => _MessageBottomSheetBody(
+    message: message,
+    permissions: permissions,
+    quickItems: quickItems,
+    quickReactionChannelId: quickReactionChannelId,
+    quickReactionGuildId: quickReactionGuildId,
+    onQuickReaction: onQuickReaction,
+    attachmentCallbacks: attachmentCallbacks,
+    scrollController: scrollController,
+    hostContext: context,
+    hostRef: hostRef,
+    linkUrl: linkUrl,
+    mediaTarget: mediaTarget,
+  );
+  if (ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(seniorModeProvider)) {
+    // Senior mode offers a few actions, so the sheet is as tall as they are
+    // instead of half a screen that stays mostly empty.
+    return FluxerBottomSheet.show<MessageAction>(
+      context,
+      builder: (sheetContext, _) => body(null),
+    );
+  }
   return FluxerBottomSheet.showScrollable<MessageAction>(
     context,
     initialChildSize: FluxerBottomSheet.scrollableSheetHalfSize,
     minChildSize: 0.3,
-    builder: (sheetContext, scrollController, _) => _MessageBottomSheetBody(
-      message: message,
-      permissions: permissions,
-      quickItems: quickItems,
-      quickReactionChannelId: quickReactionChannelId,
-      quickReactionGuildId: quickReactionGuildId,
-      onQuickReaction: onQuickReaction,
-      attachmentCallbacks: attachmentCallbacks,
-      scrollController: scrollController,
-      hostContext: context,
-      hostRef: hostRef,
-      linkUrl: linkUrl,
-      mediaTarget: mediaTarget,
-    ),
+    builder: (sheetContext, scrollController, _) => body(scrollController),
   );
 }
 
@@ -466,6 +479,39 @@ List<Widget> buildMessageActionMenuGroups({
     ];
   }
 
+  if (ref.watch(seniorModeProvider)) {
+    final List<Widget> seniorItems = <Widget>[
+      if (message.isUserMessage &&
+          message.supportsInteractiveActions &&
+          permissions.canSendMessages)
+        FluxerBottomSheetMenuItem(
+          icon: PhosphorIconsFill.arrowBendUpLeft,
+          label: l10n.chatMessageReply,
+          onTap: () => onAction(MessageAction.reply),
+        ),
+      if (includeCopyText && message.content.isNotEmpty)
+        FluxerBottomSheetMenuItem(
+          icon: PhosphorIconsFill.copy,
+          label: l10n.chatMessageCopyText,
+          onTap: () => onAction(MessageAction.copyText),
+        ),
+    ];
+    return <Widget>[
+      if (seniorItems.isNotEmpty) FluxerMenuGroup(children: seniorItems),
+      if (permissions.canDelete)
+        FluxerMenuGroup(
+          children: <Widget>[
+            FluxerBottomSheetMenuItem(
+              icon: PhosphorIconsFill.trash,
+              label: l10n.chatMessageDelete,
+              isDanger: true,
+              onTap: () => onAction(MessageAction.delete),
+            ),
+          ],
+        ),
+    ];
+  }
+
   final bool isSaved =
       ref.watch(isMessageSavedProvider(message.id)).value ?? false;
   refreshSavedStateIfStale(ref, message);
@@ -789,7 +835,7 @@ class _MessageBottomSheetBody extends ConsumerWidget {
   final String? quickReactionGuildId;
   final ValueChanged<QuickReactionItem>? onQuickReaction;
   final MessageActionCallbacks? attachmentCallbacks;
-  final ScrollController scrollController;
+  final ScrollController? scrollController;
   final BuildContext hostContext;
   final WidgetRef? hostRef;
   final String? linkUrl;
@@ -919,7 +965,10 @@ class _MessageBottomSheetBody extends ConsumerWidget {
       includeCopyText: media == null,
     );
     final bool showQuickReactions =
-        !message.hasFailed && !message.isSending && permissions.canAddReactions;
+        !message.hasFailed &&
+        !message.isSending &&
+        permissions.canAddReactions &&
+        !ref.watch(seniorModeProvider);
 
     return SingleChildScrollView(
       controller: scrollController,

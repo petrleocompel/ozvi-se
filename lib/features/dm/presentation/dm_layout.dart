@@ -9,6 +9,8 @@ import 'package:fluxer_app/features/mature_content/domain/mature_content_types.d
 import 'package:fluxer_app/features/mature_content/presentation/widgets/channel_gate.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/sensitive_content_provider.dart';
+import 'package:fluxer_app/features/senior_mode/presentation/senior_home.dart';
+import 'package:fluxer_app/features/senior_mode/providers/senior_mode_provider.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/chat_scaffold.dart';
 import 'package:fluxer_app/features/shell/presentation/mobile_chat_back_scope.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
@@ -25,9 +27,11 @@ class DMLayout extends ConsumerWidget {
     if (channelId == null) {
       return ColoredBox(
         color: context.colors.chatBackground,
-        child: isMobileLayout(context)
-            ? const SizedBox.shrink()
-            : const FriendsList(),
+        child: !isMobileLayout(context)
+            ? const FriendsList()
+            : ref.watch(seniorModeProvider) && isPinnedSidebarLayout(context)
+            ? const SeniorChoosePersonHint()
+            : const SizedBox.shrink(),
       );
     }
 

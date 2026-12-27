@@ -23,6 +23,8 @@ import 'package:fluxer_app/features/chat/services/composer_context.dart';
 import 'package:fluxer_app/features/chat/utils/composer/bottom_input_slot_layout.dart';
 import 'package:fluxer_app/features/chat/utils/composer/input_decoration.dart';
 import 'package:fluxer_app/features/chat/utils/composer/sendable_content.dart';
+import 'package:fluxer_app/features/senior_mode/presentation/senior_composer_row.dart';
+import 'package:fluxer_app/features/senior_mode/providers/senior_mode_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -61,6 +63,7 @@ class ComposerMobileLayout extends ConsumerWidget {
     final bool plusAvailable =
         c.send.watchCanCreatePoll(channelId, perms) || perms.isAttachEnabled;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final bool senior = ref.watch(seniorModeProvider);
 
     final int maxMessageLength = ref.watch(maxMessageLengthProvider);
     final int premiumMaxLength = ref.watch(premiumMaxMessageLengthProvider);
@@ -115,117 +118,137 @@ class ComposerMobileLayout extends ConsumerWidget {
                     onNoSendPermission: c.send.showNoSendPermissionToast,
                   ),
                 ),
-                idleChild: Padding(
-                  padding: MobileComposerLayout.rowPadding,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: <Widget>[
-                      ComposerSlot(
-                        visible: plusAvailable,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            end: MobileComposerLayout.attachGap,
-                          ),
-                          child: _ButtonCell(
-                            child: ComposerEnabledOpacity(
-                              enabled: plusAvailable,
-                              child: MobileComposerIconButton(
-                                key: const ValueKey<String>(
-                                  'mobile-composer-attach',
+                idleChild: senior
+                    ? SeniorComposerRow(
+                        composer: c,
+                        perms: perms,
+                        channelId: channelId,
+                        maxMessageLength: maxMessageLength,
+                        premiumMaxLength: premiumMaxLength,
+                        decoration: mobileDecoration,
+                      )
+                    : Padding(
+                        padding: MobileComposerLayout.rowPadding,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: <Widget>[
+                            ComposerSlot(
+                              visible: plusAvailable,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: MobileComposerLayout.attachGap,
                                 ),
-                                icon: PhosphorIconsBold.plus,
-                                turns: isAttachmentPanelOpen
-                                    ? MobileComposerLayout.attachOpenTurns
-                                    : 0,
-                                semanticLabel: isAttachmentPanelOpen
-                                    ? l10n.composerCloseAttachmentPanel
-                                    : perms.isAttachEnabled
-                                    ? l10n.chatAttachmentSourceBrowse
-                                    : l10n.composerPlusCreatePoll,
-                                onPressed: plusAvailable
-                                    ? () => unawaited(
-                                        c.attachments.onAttachPressed(context),
-                                      )
-                                    : null,
+                                child: _ButtonCell(
+                                  child: ComposerEnabledOpacity(
+                                    enabled: plusAvailable,
+                                    child: MobileComposerIconButton(
+                                      key: const ValueKey<String>(
+                                        'mobile-composer-attach',
+                                      ),
+                                      icon: PhosphorIconsBold.plus,
+                                      turns: isAttachmentPanelOpen
+                                          ? MobileComposerLayout.attachOpenTurns
+                                          : 0,
+                                      semanticLabel: isAttachmentPanelOpen
+                                          ? l10n.composerCloseAttachmentPanel
+                                          : perms.isAttachEnabled
+                                          ? l10n.chatAttachmentSourceBrowse
+                                          : l10n.composerPlusCreatePoll,
+                                      onPressed: plusAvailable
+                                          ? () => unawaited(
+                                              c.attachments.onAttachPressed(
+                                                context,
+                                              ),
+                                            )
+                                          : null,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: MobileComposerTextGrowth(
-                          child: ChannelTextareaField(
-                            composer: c,
-                            channelId: channelId,
-                            perms: perms,
-                            maxMessageLength: maxMessageLength,
-                            premiumMaxLength: premiumMaxLength,
-                            minLines: 1,
-                            maxLines: MobileComposerLayout.maxLines,
-                            decoration: mobileDecoration,
-                            cursorColor: context.colors.interactiveNormal,
-                            fitLinesToHeight: true,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: MobileComposerLayout.trailingGap),
-                      ComposerSlot(
-                        visible: perms.isComposerEnabled,
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: _ButtonCell(
-                          child: _PickerButton(composer: c, perms: perms),
-                        ),
-                      ),
-                      ComposerSlot(
-                        visible: perms.isComposerEnabled,
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
+                            Expanded(
+                              child: MobileComposerTextGrowth(
+                                child: ChannelTextareaField(
+                                  composer: c,
+                                  channelId: channelId,
+                                  perms: perms,
+                                  maxMessageLength: maxMessageLength,
+                                  premiumMaxLength: premiumMaxLength,
+                                  minLines: 1,
+                                  maxLines: MobileComposerLayout.maxLines,
+                                  decoration: mobileDecoration,
+                                  cursorColor: context.colors.interactiveNormal,
+                                  fitLinesToHeight: true,
+                                ),
+                              ),
+                            ),
                             const SizedBox(
                               width: MobileComposerLayout.trailingGap,
                             ),
-                            SizedBox.square(
-                              dimension: MobileComposerLayout.sendExtent,
-                              child: ListenableBuilder(
-                                listenable: c.controller,
-                                builder: (BuildContext context, Widget? child) {
-                                  final String sendableWire = c.send
-                                      .sendableWireText();
-                                  final bool hasSendable =
-                                      composerHasSendableContent(
-                                        ref,
-                                        channelId,
-                                        sendableWire,
-                                      ) ||
-                                      c.slashSession.isActive;
-                                  final bool isOverCharacterLimit =
-                                      c.send.composerContentLength(
-                                        sendableWire,
-                                      ) >
-                                      maxMessageLength;
-                                  return ComposerSendAndVoiceButton(
-                                    perms: perms,
-                                    hasSendable: hasSendable,
-                                    isOverCharacterLimit: isOverCharacterLimit,
-                                    size: FluxerButtonSize.small,
-                                    useHoldToRecord: true,
-                                    voiceRecording: c.voiceRecording,
-                                    onSend: () =>
-                                        unawaited(c.send.onSendPressed()),
-                                    onNoSendPermission:
-                                        c.send.showNoSendPermissionToast,
-                                  );
-                                },
+                            ComposerSlot(
+                              visible: perms.isComposerEnabled,
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: _ButtonCell(
+                                child: _PickerButton(composer: c, perms: perms),
+                              ),
+                            ),
+                            ComposerSlot(
+                              visible: perms.isComposerEnabled,
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  const SizedBox(
+                                    width: MobileComposerLayout.trailingGap,
+                                  ),
+                                  SizedBox.square(
+                                    dimension: MobileComposerLayout.sendExtent,
+                                    child: ListenableBuilder(
+                                      listenable: c.controller,
+                                      builder:
+                                          (
+                                            BuildContext context,
+                                            Widget? child,
+                                          ) {
+                                            final String sendableWire = c.send
+                                                .sendableWireText();
+                                            final bool hasSendable =
+                                                composerHasSendableContent(
+                                                  ref,
+                                                  channelId,
+                                                  sendableWire,
+                                                ) ||
+                                                c.slashSession.isActive;
+                                            final bool isOverCharacterLimit =
+                                                c.send.composerContentLength(
+                                                  sendableWire,
+                                                ) >
+                                                maxMessageLength;
+                                            return ComposerSendAndVoiceButton(
+                                              perms: perms,
+                                              hasSendable: hasSendable,
+                                              isOverCharacterLimit:
+                                                  isOverCharacterLimit,
+                                              size: FluxerButtonSize.small,
+                                              useHoldToRecord: true,
+                                              voiceRecording: c.voiceRecording,
+                                              onSend: () => unawaited(
+                                                c.send.onSendPressed(),
+                                              ),
+                                              onNoSendPermission: c
+                                                  .send
+                                                  .showNoSendPermissionToast,
+                                            );
+                                          },
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
               ),
             ),
             if (recording && !c.voiceRecording.isLocked)

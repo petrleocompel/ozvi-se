@@ -24372,4 +24372,101 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
   @override
   String get inboxMentionsHidden =>
       'This account\'s own mention filters hide some mentions here.';
+
+  @override
+  String get seniorModeSectionTitle => 'Režim pro seniory';
+
+  @override
+  String get seniorModeSectionDescription =>
+      'Jednodušší aplikace s větším písmem, většími tlačítky a jen tím nejdůležitějším.';
+
+  @override
+  String get seniorModeEnableLabel => 'Používat režim pro seniory';
+
+  @override
+  String get seniorModeEnableDescription =>
+      'Úvodní obrazovka ukazuje jen krátký seznam lidí. Ostatní funkce jsou skryté.';
+
+  @override
+  String get seniorModeTextSizeLabel => 'Velikost písma';
+
+  @override
+  String get seniorModeTextSizeLarge => 'Velké';
+
+  @override
+  String get seniorModeTextSizeLarger => 'Větší';
+
+  @override
+  String get seniorModeTextSizeLargest => 'Největší';
+
+  @override
+  String get seniorModePeopleLabel => 'Lidé na úvodní obrazovce';
+
+  @override
+  String get seniorModePeopleDescription =>
+      'Vyberte, kdo se má zobrazovat. Když nevyberete nikoho, zobrazí se všechny konverzace.';
+
+  @override
+  String get seniorModePeopleEmpty => 'Zatím tu nejsou žádné konverzace.';
+
+  @override
+  String get seniorModeCallsLabel => 'Povolit hovory';
+
+  @override
+  String get seniorModeCallsDescription =>
+      'V konverzaci zobrazí tlačítka Zavolat a Videohovor.';
+
+  @override
+  String get seniorModePhotosLabel => 'Povolit posílání fotek';
+
+  @override
+  String get seniorModeVoiceMessagesLabel => 'Povolit hlasové zprávy';
+
+  @override
+  String get seniorHomeEmptyTitle => 'Zatím tu nikdo není';
+
+  @override
+  String get seniorHomeEmptyDescription =>
+      'Přidejte někoho, s kým si chcete psát.';
+
+  @override
+  String get seniorHomeAddPerson => 'Přidat člověka';
+
+  @override
+  String get seniorHomeChoosePersonTitle => 'Komu chcete napsat?';
+
+  @override
+  String get seniorHomeChoosePersonDescription =>
+      'Klepněte na člověka v seznamu a otevře se vaše konverzace.';
+
+  @override
+  String seniorHomeNewMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nových zpráv',
+      many: '$count nové zprávy',
+      few: '$count nové zprávy',
+      one: '1 nová zpráva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seniorChatCall => 'Zavolat';
+
+  @override
+  String get seniorChatVideoCall => 'Videohovor';
+
+  @override
+  String get seniorComposerSend => 'Odeslat';
+
+  @override
+  String get seniorComposerPhoto => 'Fotka';
+
+  @override
+  String get seniorComposerVoice => 'Nahrát';
+
+  @override
+  String get seniorComposerHint => 'Napište zprávu';
 }

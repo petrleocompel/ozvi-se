@@ -60,16 +60,26 @@ final inputModalityProvider = NotifierProvider<InputModalityNotifier, bool>(
 bool isTouchPrimaryInput(WidgetRef ref) => ref.watch(inputModalityProvider);
 
 class DesktopPointerUiScope extends ConsumerWidget {
-  const DesktopPointerUiScope({required this.child, super.key});
+  const DesktopPointerUiScope({
+    required this.child,
+    this.forceTouch = false,
+    super.key,
+  });
 
   final Widget child;
+
+  /// Keeps the touch interface even while a mouse or trackpad is in use.
+  final bool forceTouch;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool wide =
         MediaQuery.sizeOf(context).width >= kDesktopPointerUiMinWidth;
     final bool touch = ref.watch(inputModalityProvider);
-    return _DesktopPointerUiInherited(enabled: wide && !touch, child: child);
+    return _DesktopPointerUiInherited(
+      enabled: wide && !touch && !forceTouch,
+      child: child,
+    );
   }
 }
 

@@ -1,4 +1,5 @@
 {
   "APP_ENVIRONMENT": "stable",
-  "OBSERVABILITY_REPORTING": "false"
+  "OBSERVABILITY_REPORTING": "false",
+  "SENIOR_MODE_DEFAULT": "true"
 }

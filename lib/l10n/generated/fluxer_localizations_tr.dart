@@ -24276,4 +24276,99 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   @override
   String get inboxMentionsHidden =>
       'Bu hesabın kendi bahsetme filtreleri burada bazı bahsetmeleri gizliyor.';
+
+  @override
+  String get seniorModeSectionTitle => 'Senior mode';
+
+  @override
+  String get seniorModeSectionDescription =>
+      'A simpler app with larger text, bigger buttons and only the essentials.';
+
+  @override
+  String get seniorModeEnableLabel => 'Use senior mode';
+
+  @override
+  String get seniorModeEnableDescription =>
+      'The home screen shows only a short list of people. Extra features are hidden.';
+
+  @override
+  String get seniorModeTextSizeLabel => 'Text size';
+
+  @override
+  String get seniorModeTextSizeLarge => 'Large';
+
+  @override
+  String get seniorModeTextSizeLarger => 'Larger';
+
+  @override
+  String get seniorModeTextSizeLargest => 'Largest';
+
+  @override
+  String get seniorModePeopleLabel => 'People on the home screen';
+
+  @override
+  String get seniorModePeopleDescription =>
+      'Choose who is shown. If you choose nobody, all conversations are shown.';
+
+  @override
+  String get seniorModePeopleEmpty => 'There are no conversations yet.';
+
+  @override
+  String get seniorModeCallsLabel => 'Allow calls';
+
+  @override
+  String get seniorModeCallsDescription =>
+      'Shows the Call and Video call buttons in a conversation.';
+
+  @override
+  String get seniorModePhotosLabel => 'Allow sending photos';
+
+  @override
+  String get seniorModeVoiceMessagesLabel => 'Allow voice messages';
+
+  @override
+  String get seniorHomeEmptyTitle => 'Nobody here yet';
+
+  @override
+  String get seniorHomeEmptyDescription =>
+      'Add a person to start writing to them.';
+
+  @override
+  String get seniorHomeAddPerson => 'Add a person';
+
+  @override
+  String get seniorHomeChoosePersonTitle => 'Who do you want to write to?';
+
+  @override
+  String get seniorHomeChoosePersonDescription =>
+      'Tap a person in the list to open your conversation.';
+
+  @override
+  String seniorHomeNewMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new messages',
+      one: '1 new message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seniorChatCall => 'Call';
+
+  @override
+  String get seniorChatVideoCall => 'Video call';
+
+  @override
+  String get seniorComposerSend => 'Send';
+
+  @override
+  String get seniorComposerPhoto => 'Photo';
+
+  @override
+  String get seniorComposerVoice => 'Record';
+
+  @override
+  String get seniorComposerHint => 'Write a message';
 }

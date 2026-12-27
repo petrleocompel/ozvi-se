@@ -38443,6 +38443,168 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'This account\'s own mention filters hide some mentions here.'**
   String get inboxMentionsHidden;
+
+  /// Title of the accessibility settings section for the simplified senior mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Senior mode'**
+  String get seniorModeSectionTitle;
+
+  /// Description under the senior mode settings section title.
+  ///
+  /// In en, this message translates to:
+  /// **'A simpler app with larger text, bigger buttons and only the essentials.'**
+  String get seniorModeSectionDescription;
+
+  /// Label of the switch that turns the simplified senior mode on or off.
+  ///
+  /// In en, this message translates to:
+  /// **'Use senior mode'**
+  String get seniorModeEnableLabel;
+
+  /// Description of the senior mode switch.
+  ///
+  /// In en, this message translates to:
+  /// **'The home screen shows only a short list of people. Extra features are hidden.'**
+  String get seniorModeEnableDescription;
+
+  /// Label of the senior mode text size choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get seniorModeTextSizeLabel;
+
+  /// Smallest senior mode text size option.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get seniorModeTextSizeLarge;
+
+  /// Middle senior mode text size option.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger'**
+  String get seniorModeTextSizeLarger;
+
+  /// Largest senior mode text size option.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest'**
+  String get seniorModeTextSizeLargest;
+
+  /// Title of the list where a helper picks which conversations senior mode shows on the home screen.
+  ///
+  /// In en, this message translates to:
+  /// **'People on the home screen'**
+  String get seniorModePeopleLabel;
+
+  /// Description of the senior mode people picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who is shown. If you choose nobody, all conversations are shown.'**
+  String get seniorModePeopleDescription;
+
+  /// Shown in the senior mode people picker when the account has no conversations.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no conversations yet.'**
+  String get seniorModePeopleEmpty;
+
+  /// Label of the switch that shows call buttons in senior mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow calls'**
+  String get seniorModeCallsLabel;
+
+  /// Description of the senior mode calls switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the Call and Video call buttons in a conversation.'**
+  String get seniorModeCallsDescription;
+
+  /// Label of the switch that shows the photo button in senior mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow sending photos'**
+  String get seniorModePhotosLabel;
+
+  /// Label of the switch that shows the voice message button in senior mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow voice messages'**
+  String get seniorModeVoiceMessagesLabel;
+
+  /// Title on the senior mode home screen when there are no conversations.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody here yet'**
+  String get seniorHomeEmptyTitle;
+
+  /// Description on the senior mode home screen when there are no conversations.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a person to start writing to them.'**
+  String get seniorHomeEmptyDescription;
+
+  /// Button on the senior mode home screen that opens the add friend page.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a person'**
+  String get seniorHomeAddPerson;
+
+  /// Title shown beside the people list on a tablet in senior mode while no conversation is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Who do you want to write to?'**
+  String get seniorHomeChoosePersonTitle;
+
+  /// Text under the title shown beside the people list on a tablet in senior mode while no conversation is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a person in the list to open your conversation.'**
+  String get seniorHomeChoosePersonDescription;
+
+  /// Shown under a person on the senior mode home screen when they sent unread messages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new message} other{{count} new messages}}'**
+  String seniorHomeNewMessages(int count);
+
+  /// Label of the large voice call button in a senior mode conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get seniorChatCall;
+
+  /// Label of the large video call button in a senior mode conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Video call'**
+  String get seniorChatVideoCall;
+
+  /// Label of the large send button in the senior mode message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get seniorComposerSend;
+
+  /// Label of the button that attaches a photo in the senior mode message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get seniorComposerPhoto;
+
+  /// Label of the button that records a voice message in the senior mode message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get seniorComposerVoice;
+
+  /// Placeholder of the senior mode message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message'**
+  String get seniorComposerHint;
 }
 
 class _FluxerLocalizationsDelegate

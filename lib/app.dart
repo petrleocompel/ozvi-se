@@ -28,12 +28,15 @@ import 'package:fluxer_app/features/accessibility/providers/screen_reader_active
 import 'package:fluxer_app/features/app_lock/presentation/app_lock_gate.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/in_app/overlay.dart';
 import 'package:fluxer_app/features/recovery_kit/presentation/recovery_kit_gate.dart';
+import 'package:fluxer_app/features/senior_mode/domain/senior_color_theme.dart';
+import 'package:fluxer_app/features/senior_mode/providers/senior_mode_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/iphone_duo_app_background.dart';
 import 'package:fluxer_app/features/shell/presentation/account_rail_frame.dart';
 import 'package:fluxer_app/features/shell/presentation/gateway_reconnect_banner.dart';
 import 'package:fluxer_app/features/shell/presentation/instance_compatibility_gate.dart';
 import 'package:fluxer_app/features/shell/presentation/native_titlebar.dart';
+import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/input/fluxer_clipboard_scope.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast_overlay.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/call_accessibility_layer.dart';
@@ -104,6 +107,11 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
       ),
     );
 
+    final bool senior = ref.watch(seniorModeProvider);
+    final double seniorTextBoost = ref.watch(seniorTextScaleBoostProvider);
+    FluxerColorTheme colorsFor(FluxerColorTheme base) =>
+        senior ? seniorColorTheme(base) : base;
+
     final ThemeMode themeMode;
     final ThemeData theme;
     final ThemeData? darkThemeData;
@@ -111,22 +119,30 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
       case FluxerThemeMode.system:
         themeMode = ThemeMode.system;
         theme = cachedFluxerTheme(
-          colorTheme: themePref.light,
+          colorTheme: colorsFor(themePref.light),
           brightness: Brightness.light,
+          senior: senior,
         );
-        darkThemeData = cachedFluxerTheme(colorTheme: themePref.dark);
+        darkThemeData = cachedFluxerTheme(
+          colorTheme: colorsFor(themePref.dark),
+          senior: senior,
+        );
       case FluxerThemeMode.light:
         themeMode = ThemeMode.light;
         theme = cachedFluxerTheme(
-          colorTheme: themePref.active,
+          colorTheme: colorsFor(themePref.active),
           brightness: Brightness.light,
+          senior: senior,
         );
         darkThemeData = null;
       case FluxerThemeMode.dark:
       case FluxerThemeMode.darkLegacy:
       case FluxerThemeMode.coal:
         themeMode = ThemeMode.dark;
-        theme = cachedFluxerTheme(colorTheme: themePref.active);
+        theme = cachedFluxerTheme(
+          colorTheme: colorsFor(themePref.active),
+          senior: senior,
+        );
         darkThemeData = theme;
     }
 
@@ -229,14 +245,19 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
             final Widget scaled = ReducedMotionScope(
               enabled: disableAnimations,
               child: FluxerAppTextScale(
-                child: DesktopPointerUiScope(
-                  child: WindowHoverControlsScope(
-                    child: FluxerPointerInkTheme(
-                      child: isFluxerNativeAndroid
-                          ? VoiceSystemPipHost(
-                              child: AppLockGate(child: content),
-                            )
-                          : AppLockGate(child: content),
+                boost: seniorTextBoost,
+                child: HandheldLayoutScope(
+                  enabled: senior,
+                  child: DesktopPointerUiScope(
+                    forceTouch: senior,
+                    child: WindowHoverControlsScope(
+                      child: FluxerPointerInkTheme(
+                        child: isFluxerNativeAndroid
+                            ? VoiceSystemPipHost(
+                                child: AppLockGate(child: content),
+                              )
+                            : AppLockGate(child: content),
+                      ),
                     ),
                   ),
                 ),

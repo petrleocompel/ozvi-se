@@ -50,6 +50,7 @@ Set<String> knownUserSettingsFieldIdsForTab(String tab) {
       };
     case 'accessibility':
       return {
+        'senior-mode',
         'visual',
         'screen-reader',
         'tts',
@@ -204,6 +205,8 @@ String? _scrollFieldLabel(FluxerLocalizations l10n, String scrollId) {
       return l10n.audioAndVideoVideoSectionTitle;
     case 'in-call-behavior':
       return l10n.audioAndVideoInCallBehaviorSectionTitle;
+    case 'senior-mode':
+      return l10n.seniorModeSectionTitle;
     case 'visual':
       return l10n.accessibilityVisualGroupTitle;
     case 'screen-reader':

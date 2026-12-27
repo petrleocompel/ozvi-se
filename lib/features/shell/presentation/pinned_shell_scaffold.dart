@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_navbar.dart';
+import 'package:fluxer_app/features/senior_mode/presentation/senior_home.dart';
 import 'package:fluxer_app/features/shell/foldable/crease_overlay_layout.dart';
 import 'package:fluxer_app/features/shell/foldable/device_fold_posture.dart';
 import 'package:fluxer_app/features/shell/foldable/retargeting_scalar.dart';
@@ -68,21 +69,22 @@ class PinnedMobileShellScaffold extends ConsumerWidget {
       ),
     };
 
-    final double compactPanelWidth = pinnedLeftPanelWidth(
-      size,
-      layout,
-      userPreference: userPreference,
-    );
+    final bool seniorHome = seniorHomeReplacesSidebar(ref, shellLocation);
+    final double compactPanelWidth = seniorHome
+        ? seniorPeoplePanelWidth(size)
+        : pinnedLeftPanelWidth(size, layout, userPreference: userPreference);
 
     final Widget leftPanel = Column(
       children: <Widget>[
         Expanded(
-          child: Row(
-            children: <Widget>[
-              const GuildNavbar(),
-              Expanded(child: channelList),
-            ],
-          ),
+          child: seniorHome
+              ? const SeniorHome()
+              : Row(
+                  children: <Widget>[
+                    const GuildNavbar(),
+                    Expanded(child: channelList),
+                  ],
+                ),
         ),
         if (!usesIphoneDuoHostedUi(context)) bottomNav,
       ],

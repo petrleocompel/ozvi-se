@@ -19451,5 +19451,118 @@
     "voiceDiagnosticsInCallHint": "In a call",
     "@voiceDiagnosticsInCallHint": {
         "description": "Muted hint next to the copy voice diagnostics action when the user is currently connected to a voice call."
+    },
+    "seniorModeSectionTitle": "Režim pro seniory",
+    "@seniorModeSectionTitle": {
+        "description": "Title of the accessibility settings section for the simplified senior mode."
+    },
+    "seniorModeSectionDescription": "Jednodušší aplikace s větším písmem, většími tlačítky a jen tím nejdůležitějším.",
+    "@seniorModeSectionDescription": {
+        "description": "Description under the senior mode settings section title."
+    },
+    "seniorModeEnableLabel": "Používat režim pro seniory",
+    "@seniorModeEnableLabel": {
+        "description": "Label of the switch that turns the simplified senior mode on or off."
+    },
+    "seniorModeEnableDescription": "Úvodní obrazovka ukazuje jen krátký seznam lidí. Ostatní funkce jsou skryté.",
+    "@seniorModeEnableDescription": {
+        "description": "Description of the senior mode switch."
+    },
+    "seniorModeTextSizeLabel": "Velikost písma",
+    "@seniorModeTextSizeLabel": {
+        "description": "Label of the senior mode text size choice."
+    },
+    "seniorModeTextSizeLarge": "Velké",
+    "@seniorModeTextSizeLarge": {
+        "description": "Smallest senior mode text size option."
+    },
+    "seniorModeTextSizeLarger": "Větší",
+    "@seniorModeTextSizeLarger": {
+        "description": "Middle senior mode text size option."
+    },
+    "seniorModeTextSizeLargest": "Největší",
+    "@seniorModeTextSizeLargest": {
+        "description": "Largest senior mode text size option."
+    },
+    "seniorModePeopleLabel": "Lidé na úvodní obrazovce",
+    "@seniorModePeopleLabel": {
+        "description": "Title of the list where a helper picks which conversations senior mode shows on the home screen."
+    },
+    "seniorModePeopleDescription": "Vyberte, kdo se má zobrazovat. Když nevyberete nikoho, zobrazí se všechny konverzace.",
+    "@seniorModePeopleDescription": {
+        "description": "Description of the senior mode people picker."
+    },
+    "seniorModePeopleEmpty": "Zatím tu nejsou žádné konverzace.",
+    "@seniorModePeopleEmpty": {
+        "description": "Shown in the senior mode people picker when the account has no conversations."
+    },
+    "seniorModeCallsLabel": "Povolit hovory",
+    "@seniorModeCallsLabel": {
+        "description": "Label of the switch that shows call buttons in senior mode."
+    },
+    "seniorModeCallsDescription": "V konverzaci zobrazí tlačítka Zavolat a Videohovor.",
+    "@seniorModeCallsDescription": {
+        "description": "Description of the senior mode calls switch."
+    },
+    "seniorModePhotosLabel": "Povolit posílání fotek",
+    "@seniorModePhotosLabel": {
+        "description": "Label of the switch that shows the photo button in senior mode."
+    },
+    "seniorModeVoiceMessagesLabel": "Povolit hlasové zprávy",
+    "@seniorModeVoiceMessagesLabel": {
+        "description": "Label of the switch that shows the voice message button in senior mode."
+    },
+    "seniorHomeEmptyTitle": "Zatím tu nikdo není",
+    "@seniorHomeEmptyTitle": {
+        "description": "Title on the senior mode home screen when there are no conversations."
+    },
+    "seniorHomeEmptyDescription": "Přidejte někoho, s kým si chcete psát.",
+    "@seniorHomeEmptyDescription": {
+        "description": "Description on the senior mode home screen when there are no conversations."
+    },
+    "seniorHomeAddPerson": "Přidat člověka",
+    "@seniorHomeAddPerson": {
+        "description": "Button on the senior mode home screen that opens the add friend page."
+    },
+    "seniorHomeChoosePersonTitle": "Komu chcete napsat?",
+    "@seniorHomeChoosePersonTitle": {
+        "description": "Title shown beside the people list on a tablet in senior mode while no conversation is open."
+    },
+    "seniorHomeChoosePersonDescription": "Klepněte na člověka v seznamu a otevře se vaše konverzace.",
+    "@seniorHomeChoosePersonDescription": {
+        "description": "Text under the title shown beside the people list on a tablet in senior mode while no conversation is open."
+    },
+    "seniorHomeNewMessages": "{count, plural, =1{1 nová zpráva} few{{count} nové zprávy} many{{count} nové zprávy} other{{count} nových zpráv}}",
+    "@seniorHomeNewMessages": {
+        "description": "Shown under a person on the senior mode home screen when they sent unread messages.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "seniorChatCall": "Zavolat",
+    "@seniorChatCall": {
+        "description": "Label of the large voice call button in a senior mode conversation."
+    },
+    "seniorChatVideoCall": "Videohovor",
+    "@seniorChatVideoCall": {
+        "description": "Label of the large video call button in a senior mode conversation."
+    },
+    "seniorComposerSend": "Odeslat",
+    "@seniorComposerSend": {
+        "description": "Label of the large send button in the senior mode message box."
+    },
+    "seniorComposerPhoto": "Fotka",
+    "@seniorComposerPhoto": {
+        "description": "Label of the button that attaches a photo in the senior mode message box."
+    },
+    "seniorComposerVoice": "Nahrát",
+    "@seniorComposerVoice": {
+        "description": "Label of the button that records a voice message in the senior mode message box."
+    },
+    "seniorComposerHint": "Napište zprávu",
+    "@seniorComposerHint": {
+        "description": "Placeholder of the senior mode message box."
     }
 }
